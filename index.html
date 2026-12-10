@@ -128,7 +128,7 @@
     }
 
     h2, h3 { margin-top: 0; }
-    p.muted { color: var(--muted); line-height: 1.5; }
+    p.muted { color: var(--muted); line-height: 1.5; white-space: pre-line; }
 
     .btn {
       background: var(--panel-2);
@@ -393,9 +393,9 @@
       {
         topic: "Variables & Types",
         title: "Quel est le type de resultat dans ce code ?",
-        prompt: "x = '12'
+        prompt: `x = '12'
 y = 3
-resultat = int(x) + y",
+resultat = int(x) + y`,
         options: ["'123' (texte)", "15 (entier)", "Erreur de type", "36 (entier)"],
         answer: 1,
         explanations: [
@@ -406,12 +406,12 @@ resultat = int(x) + y",
       {
         topic: "Conditions (if / elif / else)",
         title: "Que s'affiche-t-il si score = 75 ?",
-        prompt: "if score >= 80:
+        prompt: `if score >= 80:
     print('Rang S')
 elif score >= 60:
     print('Rang A')
 else:
-    print('Rang B')",
+    print('Rang B')`,
         options: ["Rang S", "Rang A", "Rang B", "Rien ne s'affiche"],
         answer: 1,
         explanations: [
@@ -433,8 +433,8 @@ else:
       {
         topic: "Boucles for",
         title: "Combien de tours fait range(2, 6) ?",
-        prompt: "for i in range(2, 6):
-    print(i)",
+        prompt: `for i in range(2, 6):
+    print(i)`,
         options: ["6 tours", "5 tours", "4 tours (2, 3, 4, 5)", "3 tours (2, 3, 4)"],
         answer: 2,
         explanations: [
@@ -445,8 +445,8 @@ else:
       {
         topic: "Fonctions & return",
         title: "Quelle différence entre print() et return ?",
-        prompt: "def carre(n):
-    return n * n",
+        prompt: `def carre(n):
+    return n * n`,
         options: [
           "Aucune différence",
           "return renvoie une valeur utilisable par le reste du programme, print() affiche juste à l'écran",
@@ -484,7 +484,7 @@ else:
         title: "Défi 1 : Calculateur de prix avec remise",
         desc: "Écris une fonction prix_final(montant, est_vip) qui applique 20% de remise si montant >= 100 OU si est_vip est True, sinon 5% de remise.",
         goal: "Retourner le prix final arrondi à 2 décimales (ex: prix_final(120, False) -> 96.0, prix_final(50, True) -> 40.0, prix_final(50, False) -> 47.5).",
-        starter: "def prix_final(montant, est_vip):
+        starter: `def prix_final(montant, est_vip):
     # Écris ta condition ici
     if montant >= 100 or est_vip:
         return round(montant * 0.8, 2)
@@ -492,7 +492,7 @@ else:
 
 print(prix_final(120, False))
 print(prix_final(50, True))
-print(prix_final(50, False))",
+print(prix_final(50, False))`,
         explanations: [
           "Utilise 'or' pour vérifier si au moins une des deux conditions (montant >= 100 ou est_vip) est vraie, puis multiplie par 0.8 (soit -20%) ou 0.95 (soit -5%).",
           "Découpe en deux étapes : calcule d'abord le taux de remise (0.8 ou 0.95), puis multiplie montant par ce taux."
@@ -504,14 +504,14 @@ print(prix_final(50, False))",
         title: "Défi 2 : Filtrer les nombres pairs positifs",
         desc: "Écris une fonction pairs_positifs(liste) qui renvoie une nouvelle liste contenant uniquement les nombres strictement positifs (> 0) et pairs (n % 2 == 0).",
         goal: "pairs_positifs([-4, 0, 2, 3, 8, -2]) doit renvoyer [2, 8].",
-        starter: "def pairs_positifs(liste):
+        starter: `def pairs_positifs(liste):
     resultat = []
     for n in liste:
         if n > 0 and n % 2 == 0:
             resultat.append(n)
     return resultat
 
-print(pairs_positifs([-4, 0, 2, 3, 8, -2]))",
+print(pairs_positifs([-4, 0, 2, 3, 8, -2]))`,
         explanations: [
           "Crée une liste vide resultat = [], parcours chaque élément n, vérifie n > 0 and n % 2 == 0, et ajoute-le avec .append(n).",
           "L'opérateur modulo % donne le reste de la division par 2 : s'il vaut 0, le nombre est pair."
@@ -523,14 +523,14 @@ print(pairs_positifs([-4, 0, 2, 3, 8, -2]))",
         title: "Défi 3 : Fréquence des lettres (sans espaces)",
         desc: "Écris une fonction compter_lettres(texte) qui compte combien de fois apparaît chaque caractère (en minuscules, en ignorant les espaces).",
         goal: "compter_lettres('Python Pro') -> {'p': 2, 'y': 1, 't': 1, 'h': 1, 'o': 2, 'n': 1, 'r': 1}.",
-        starter: "def compter_lettres(texte):
+        starter: `def compter_lettres(texte):
     compteur = {}
     for ch in texte.lower():
         if ch != ' ':
             compteur[ch] = compteur.get(ch, 0) + 1
     return compteur
 
-print(compter_lettres('Python Pro'))",
+print(compter_lettres('Python Pro'))`,
         explanations: [
           "Transforme d'abord le texte en minuscules avec .lower(), ignore les espaces (' '), puis incrémente compteur[ch].",
           "compteur.get(ch, 0) + 1 permet d'initialiser à 0 la première fois qu'une lettre apparaît."
@@ -541,14 +541,14 @@ print(compter_lettres('Python Pro'))",
     const catchupBank = {
       "Boucles & Conditions": {
         lesson: "Une boucle 'for' répète un bloc tant qu'il reste des éléments, et un 'if' décide si on exécute une action.",
-        example: "for note in [8, 15, 19]:
+        example: `for note in [8, 15, 19]:
     if note >= 10:
-        print('Validé:', note)",
+        print('Validé:', note)`,
         task: "Écris une boucle qui affiche uniquement les nombres supérieurs à 10 dans [4, 12, 7, 18, 3].",
-        starter: "nombres = [4, 12, 7, 18, 3]
+        starter: `nombres = [4, 12, 7, 18, 3]
 for n in nombres:
     if n > 10:
-        print(n)"
+        print(n)`
       }
     };
 
@@ -624,7 +624,7 @@ for n in nombres:
       box.classList.remove("hidden");
       box.innerHTML = `
         <strong>💡 Autre manière de l'expliquer :</strong>
-        <p style="margin:8px 0 10px 0; line-height:1.5;">${text}</p>
+        <p style="margin:8px 0 10px 0; line-height:1.5;">${escapeHtml(text)}</p>
         <button class="btn" onclick="explainCurrent('${context}')">🔄 Explique encore d'une autre manière</button>
       `;
       updateHeader();
@@ -657,9 +657,9 @@ for n in nombres:
       out.classList.remove("hidden");
       if (code.includes("for") && code.includes("if") && code.includes("10")) {
         state.xp += 30;
-        out.textContent = "12
+        out.textContent = `12
 18
-✅ Super ! Mini-exercice validé (+30 XP). Tu peux revenir là où tu étais.";
+✅ Super ! Mini-exercice validé (+30 XP). Tu peux revenir là où tu étais.`;
       } else {
         out.textContent = "💡 Vérifie que tu as bien une boucle 'for' et une condition 'if n > 10' bien indentée.";
       }
@@ -705,18 +705,18 @@ for n in nombres:
 
       if (state.exIndex === 0 && code.includes("0.8") && code.includes("0.95")) {
         state.xp += 40;
-        consoleEl.textContent = "96.0
+        consoleEl.textContent = `96.0
 40.0
 47.5
-✅ Bravo ! Tous les cas de remise sont gérés (+40 XP).";
+✅ Bravo ! Tous les cas de remise sont gérés (+40 XP).`;
       } else if (state.exIndex === 1 && code.includes("> 0") && code.includes("% 2 == 0")) {
         state.xp += 45;
-        consoleEl.textContent = "[2, 8]
-✅ Nickel ! Seuls les nombres positifs et pairs sont conservés (+45 XP).";
+        consoleEl.textContent = `[2, 8]
+✅ Nickel ! Seuls les nombres positifs et pairs sont conservés (+45 XP).`;
       } else if (state.exIndex === 2 && code.includes("lower()") && code.includes(".get(")) {
         state.xp += 50;
-        consoleEl.textContent = "{'p': 2, 'y': 1, 't': 1, 'h': 1, 'o': 2, 'n': 1, 'r': 1}
-✅ Excellent ! Comptage propre et sans espaces (+50 XP).";
+        consoleEl.textContent = `{'p': 2, 'y': 1, 't': 1, 'h': 1, 'o': 2, 'n': 1, 'r': 1}
+✅ Excellent ! Comptage propre et sans espaces (+50 XP).`;
       } else {
         state.weakTopics.add(exercises[state.exIndex].topic);
         consoleEl.textContent = "🔎 Ta fonction est incomplète ou ne couvre pas tous les cas. Clique sur « Je n'ai pas compris » pour un indice !";
@@ -727,62 +727,8 @@ for n in nombres:
     function stepLoopDemo() {
       const consoleEl = document.getElementById("codeConsole");
       consoleEl.textContent =
-        "👣 Simulation pas à pas :
-" +
-        "• Étape 1 : initialisation des variables
-" +
-        "• Étape 2 : test de la condition
-" +
-        "• Étape 3 : mise à jour du résultat à chaque tour de boucle";
+        `👣 Simulation pas à pas :
+• Étape 1 : initialisation des variables
+• Étape 2 : test de la condition
+• Étape 3 : mise à jour du résultat à chaque tour de boucle`;
     }
-
-    function sendChat() {
-      const input = document.getElementById("chatInput");
-      const text = input.value.trim();
-      if (!text) return;
-
-      const log = document.getElementById("chatLog");
-      log.innerHTML += `<div class="msg user">${escapeHtml(text)}</div>`;
-
-      let reply = "Je te suis ! Si un point te bloque, appuie sur « Je n'ai pas compris » ou passe à l'Atelier Code pour tester directement.";
-      const low = text.toLowerCase();
-      if (low.includes("indent")) {
-        reply = "Une IndentationError arrive quand les espaces ne sont pas alignés dans un bloc (après un ':' pour if, for ou def). Utilise toujours 4 espaces.";
-      } else if (low.includes("dur") || low.includes("difficile") || low.includes("cors")) {
-        reply = "J'aime l'état d'esprit ! Passe dans l'Atelier Code et essaie le Défi 3 (fréquence des lettres), ou dis-moi quel thème tu veux corser.";
-        switchTab("labTab");
-      } else if (low.includes("ral") || low.includes("enerv") || low.includes("bug")) {
-        reply = "Respire un bon coup — même les devs pros passent 30 minutes sur une virgule ou une indentation. On regarde ça tranquillement !";
-      }
-
-      log.innerHTML += `<div class="msg coach">${escapeHtml(reply)}</div>`;
-      log.scrollTop = log.scrollHeight;
-      input.value = "";
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-
-    function renderWeakList() {
-      const wrap = document.getElementById("weakList");
-      if (state.weakTopics.size === 0) {
-        wrap.innerHTML = `<div class="card" style="margin:0;"><p class="muted" style="margin:0;">Aucune notion fragile détectée pour l'instant. Continue comme ça !</p></div>`;
-        return;
-      }
-      wrap.innerHTML = "";
-      state.weakTopics.forEach(topic => {
-        const div = document.createElement("div");
-        div.className = "card";
-        div.style.margin = "0";
-        div.innerHTML = `<strong>${escapeHtml(topic)}</strong><p class="muted" style="margin:6px 0 10px 0;">À revoir avec un mini-exercice.</p><button class="btn warn" onclick="startCatchupForCurrent('lab')">Réviser maintenant</button>`;
-        wrap.appendChild(div);
-      });
-    }
-
-    renderQuestion();
-    renderExercise();
-    updateHeader();
-  </script>
-</body>
-</html>
