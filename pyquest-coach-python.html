@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyQuest — Ton Coach Python Personnel</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a31;
+      --panel-2: #182342;
+      --border: #273663;
+      --text: #eef2ff;
+      --muted: #9fb0d8;
+      --accent: #6366f1;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --cyan: #38bdf8;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(180deg, #090d1a 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 22px;
+      background: rgba(18, 26, 49, 0.92);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+
+    .badge {
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid rgba(99, 102, 241, 0.5);
+      color: #c7d2fe;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+
+    .stat-pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+
+    .return-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(245, 158, 11, 0.16);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.5);
+      padding: 10px 22px;
+      color: #fde68a;
+      font-size: 0.92rem;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    h2, h3 { margin-top: 0; }
+    p.muted { color: var(--muted); line-height: 1.5; }
+
+    .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { border-color: var(--cyan); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.success { background: var(--accent-2); border-color: var(--accent-2); color: #052e16; }
+    .btn.warn { background: rgba(245, 158, 11, 0.16); border-color: var(--warn); color: #fcd34d; }
+    .btn.help { background: rgba(56, 189, 248, 0.14); border-color: var(--cyan); color: #bae6fd; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    .opt-btn:hover { border-color: var(--accent); }
+    .opt-btn.correct { border-color: var(--accent-2); background: rgba(34, 197, 94, 0.15); }
+    .opt-btn.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.15); }
+
+    textarea.code-editor {
+      width: 100%;
+      min-height: 170px;
+      background: #070b16;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .console-box {
+      background: #060913;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+      margin-top: 12px;
+      min-height: 70px;
+    }
+
+    .explain-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 12px;
+      background: #080d1c;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .msg {
+      padding: 10px 14px;
+      border-radius: 12px;
+      max-width: 85%;
+      line-height: 1.45;
+      font-size: 0.92rem;
+    }
+
+    .msg.user { align-self: flex-end; background: var(--accent); color: white; }
+    .msg.coach { align-self: flex-start; background: var(--panel-2); border: 1px solid var(--border); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <span>🐍 PyQuest</span>
+      <span class="badge">Coach Python Personnel</span>
+    </div>
+    <div class="stats">
+      <div class="stat-pill">⭐ XP : <strong id="xpVal">0</strong></div>
+      <div class="stat-pill">🏅 Niveau : <strong id="rankVal">Explorateur</strong></div>
+      <div class="stat-pill">🧠 À consolider : <strong id="weakVal">0</strong></div>
+    </div>
+  </div>
+
+  <div class="return-banner" id="returnBanner">
+    <span>⏸️ Tu es actuellement en mini-rattrapage sur : <strong id="catchupTopicLabel"></strong></span>
+    <button class="btn primary" onclick="returnWhereIWas()">↩️ Revenir là où j'étais</button>
+  </div>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="quizTab" onclick="switchTab('quizTab')">🧪 Test de Niveau</button>
+      <button class="tab-btn" data-tab="labTab" onclick="switchTab('labTab')">💻 Atelier Code</button>
+      <button class="tab-btn" data-tab="catchupTab" onclick="switchTab('catchupTab')">🆕 Rattrapage Express</button>
+      <button class="tab-btn" data-tab="coachTab" onclick="switchTab('coachTab')">💬 Prof & Défouloir</button>
+      <button class="tab-btn" data-tab="reviewTab" onclick="switchTab('reviewTab')">📌 À Consolider</button>
+    </div>
+
+    <!-- ONGLET 1 : TEST DE NIVEAU -->
+    <section id="quizTab" class="tab-panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="tag" id="qTopic">NOTION</span>
+          <span class="muted" id="qProgress">Question 1 / 6</span>
+        </div>
+        <h2 id="qTitle" style="margin-top:10px;">Chargement...</h2>
+        <p class="muted" id="qPrompt"></p>
+        <div class="options" id="qOptions"></div>
+
+        <div class="btn-row">
+          <button class="btn help" onclick="explainCurrent('quiz')">❓ Je n'ai pas compris</button>
+          <button class="btn warn" onclick="startCatchupForCurrent('quiz')">🆕 Je n'ai pas encore appris ça</button>
+          <button class="btn primary" id="nextQBtn" onclick="nextQuestion()">Question suivante →</button>
+        </div>
+
+        <div id="quizFeedback" class="console-box hidden"></div>
+        <div id="quizExplain" class="explain-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- ONGLET 2 : ATELIER CODE -->
+    <section id="labTab" class="tab-panel hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div>
+            <span class="tag" id="exDiff">DÉFI</span>
+            <h2 id="exTitle" style="margin-top:8px; margin-bottom:4px;">Défi</h2>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn" onclick="prevExercise()">← Précédent</button>
+            <button class="btn" onclick="nextExercise()">Suivant →</button>
+          </div>
+        </div>
+        <p class="muted" id="exDesc"></p>
+        <p style="font-size:0.9rem;"><strong>Objectif :</strong> <span id="exGoal"></span></p>
+
+        <textarea id="codeArea" class="code-editor" spellcheck="false"></textarea>
+
+        <div class="btn-row">
+          <button class="btn success" onclick="runExercise()">▶ Exécuter & Vérifier</button>
+          <button class="btn" onclick="stepLoopDemo()">👣 Simuler pas à pas</button>
+          <button class="btn help" onclick="explainCurrent('lab')">❓ Je n'ai pas compris</button>
+          <button class="btn warn" onclick="startCatchupForCurrent('lab')">🆕 Je n'ai pas encore appris ça</button>
+        </div>
+
+        <div id="codeConsole" class="console-box">Prêt à tester ton code Python.</div>
+        <div id="labExplain" class="explain-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- ONGLET 3 : RATTRAPAGE EXPRESS -->
+    <section id="catchupTab" class="tab-panel hidden">
+      <div class="card">
+        <span class="tag">PARCOURS RATTRAPAGE</span>
+        <h2 id="catchupTitle" style="margin-top:8px;">Mini-cours express</h2>
+        <p class="muted" id="catchupLesson"></p>
+        <div class="console-box" id="catchupExample"></div>
+
+        <h3 style="margin-top:18px;">Mini-exercice de validation</h3>
+        <p class="muted" id="catchupTask"></p>
+        <textarea id="catchupCode" class="code-editor" style="min-height:130px;" spellcheck="false"></textarea>
+
+        <div class="btn-row">
+          <button class="btn success" onclick="checkCatchup()">✓ Valider le rattrapage</button>
+          <button class="btn primary" onclick="returnWhereIWas()">↩️ Revenir là où j'étais</button>
+        </div>
+        <div id="catchupConsole" class="console-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- ONGLET 4 : PROF & DÉFOULOIR -->
+    <section id="coachTab" class="tab-panel hidden">
+      <div class="card">
+        <h2>💬 Parler au Prof (Questions & Coups de gueule)</h2>
+        <p class="muted">Pose une question, demande un défi plus corsé, ou râle si un bug t'énerve — je te réponds sans te juger.</p>
+        <div class="chat-log" id="chatLog">
+          <div class="msg coach">Salut ! Tu veux poser une question sur Python, demander un défi plus dur, ou râler un bon coup sur un bug ? Je t'écoute.</div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <input id="chatInput" type="text" placeholder="Ex : Pourquoi j'ai une IndentationError ? Ou : Donne-moi un défi plus dur !" style="flex:1; min-width:220px; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:#070b16; color:var(--text);" />
+          <button class="btn primary" onclick="sendChat()">Envoyer</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 5 : À CONSOLIDER -->
+    <section id="reviewTab" class="tab-panel hidden">
+      <div class="card">
+        <h2>📌 Notions « À consolider »</h2>
+        <p class="muted">Voici les notions où tu as demandé de l'aide ou fait une erreur récemment. Parfait pour les revoir calmement.</p>
+        <div id="weakList" class="grid-2"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const state = {
+      xp: 0,
+      qIndex: 0,
+      exIndex: 0,
+      explainVariant: 0,
+      weakTopics: new Set(),
+      returnLocation: null,
+      currentCatchupTopic: "Boucles & Conditions"
+    };
+
+    const questions = [
+      {
+        topic: "Variables & Types",
+        title: "Quel est le type de resultat dans ce code ?",
+        prompt: "x = '12'
+y = 3
+resultat = int(x) + y",
+        options: ["'123' (texte)", "15 (entier)", "Erreur de type", "36 (entier)"],
+        answer: 1,
+        explanations: [
+          "Imagine une étiquette '12' collée sur une boîte : int('12') retire l'étiquette texte pour en faire le vrai nombre 12. Ensuite 12 + 3 = 15.",
+          "Sans int(x), '12' + '3' collerait les caractères ('123'). Avec int(x), Python fait une vraie addition mathématique : 12 + 3 = 15."
+        ]
+      },
+      {
+        topic: "Conditions (if / elif / else)",
+        title: "Que s'affiche-t-il si score = 75 ?",
+        prompt: "if score >= 80:
+    print('Rang S')
+elif score >= 60:
+    print('Rang A')
+else:
+    print('Rang B')",
+        options: ["Rang S", "Rang A", "Rang B", "Rien ne s'affiche"],
+        answer: 1,
+        explanations: [
+          "C'est comme un videur de boîte de nuit avec plusieurs critères : 75 n'atteint pas 80, mais passe >= 60 -> 'Rang A'.",
+          "Python teste les conditions de haut en bas et s'arrête à la première qui est vraie : 75 >= 80 est faux, 75 >= 60 est vrai !"
+        ]
+      },
+      {
+        topic: "Listes & Indexation",
+        title: "Que renvoie inventaire[-1] ?",
+        prompt: "inventaire = ['épée', 'bouclier', 'potion', 'clé']",
+        options: ["'épée'", "'potion'", "'clé'", "Une erreur d'index"],
+        answer: 2,
+        explanations: [
+          "En Python, un index négatif part de la fin : -1 désigne toujours le tout dernier élément de la liste ('clé').",
+          "Pense à un train : l'index 0 est la locomotive, et -1 est le dernier wagon tout au fond."
+        ]
+      },
+      {
+        topic: "Boucles for",
+        title: "Combien de tours fait range(2, 6) ?",
+        prompt: "for i in range(2, 6):
+    print(i)",
+        options: ["6 tours", "5 tours", "4 tours (2, 3, 4, 5)", "3 tours (2, 3, 4)"],
+        answer: 2,
+        explanations: [
+          "range(début, fin) commence à 2 et s'arrête AVANT 6 : il produit 2, 3, 4 et 5, soit 4 valeurs.",
+          "La borne de fin dans range() est toujours exclue : on va de 2 inclus jusqu'à 5 inclus."
+        ]
+      },
+      {
+        topic: "Fonctions & return",
+        title: "Quelle différence entre print() et return ?",
+        prompt: "def carre(n):
+    return n * n",
+        options: [
+          "Aucune différence",
+          "return renvoie une valeur utilisable par le reste du programme, print() affiche juste à l'écran",
+          "print() arrête la fonction définitivement",
+          "return affiche toujours en rouge"
+        ],
+        answer: 1,
+        explanations: [
+          "print() c'est montrer un gâteau en photo ; return c'est te donner le gâteau dans les mains pour que tu puisses en faire autre chose.",
+          "Si une fonction fait print() sans return, stocker son résultat dans une variable donnera None."
+        ]
+      },
+      {
+        topic: "Dictionnaires",
+        title: "Comment récupérer le niveau d'un joueur en sécurité ?",
+        prompt: "joueur = {'nom': 'Léo', 'hp': 100}",
+        options: [
+          "joueur.get('niveau', 1)",
+          "joueur['niveau'] toujours sans risque",
+          "joueur.find('niveau')",
+          "joueur->niveau"
+        ],
+        answer: 0,
+        explanations: [
+          "joueur.get('niveau', 1) cherche 'niveau' et renvoie 1 par défaut si la clé n'existe pas, évitant un KeyError.",
+          "C'est comme demander un objet à un ami : s'il ne l'a pas, la valeur par défaut évite de planter le programme."
+        ]
+      }
+    ];
+
+    const exercises = [
+      {
+        diff: "Intermédiaire • Logique",
+        topic: "Conditions & Calcul",
+        title: "Défi 1 : Calculateur de prix avec remise",
+        desc: "Écris une fonction prix_final(montant, est_vip) qui applique 20% de remise si montant >= 100 OU si est_vip est True, sinon 5% de remise.",
+        goal: "Retourner le prix final arrondi à 2 décimales (ex: prix_final(120, False) -> 96.0, prix_final(50, True) -> 40.0, prix_final(50, False) -> 47.5).",
+        starter: "def prix_final(montant, est_vip):
+    # Écris ta condition ici
+    if montant >= 100 or est_vip:
+        return round(montant * 0.8, 2)
+    return round(montant * 0.95, 2)
+
+print(prix_final(120, False))
+print(prix_final(50, True))
+print(prix_final(50, False))",
+        explanations: [
+          "Utilise 'or' pour vérifier si au moins une des deux conditions (montant >= 100 ou est_vip) est vraie, puis multiplie par 0.8 (soit -20%) ou 0.95 (soit -5%).",
+          "Découpe en deux étapes : calcule d'abord le taux de remise (0.8 ou 0.95), puis multiplie montant par ce taux."
+        ]
+      },
+      {
+        diff: "Intermédiaire • Boucles & Filtres",
+        topic: "Listes & Boucles",
+        title: "Défi 2 : Filtrer les nombres pairs positifs",
+        desc: "Écris une fonction pairs_positifs(liste) qui renvoie une nouvelle liste contenant uniquement les nombres strictement positifs (> 0) et pairs (n % 2 == 0).",
+        goal: "pairs_positifs([-4, 0, 2, 3, 8, -2]) doit renvoyer [2, 8].",
+        starter: "def pairs_positifs(liste):
+    resultat = []
+    for n in liste:
+        if n > 0 and n % 2 == 0:
+            resultat.append(n)
+    return resultat
+
+print(pairs_positifs([-4, 0, 2, 3, 8, -2]))",
+        explanations: [
+          "Crée une liste vide resultat = [], parcours chaque élément n, vérifie n > 0 and n % 2 == 0, et ajoute-le avec .append(n).",
+          "L'opérateur modulo % donne le reste de la division par 2 : s'il vaut 0, le nombre est pair."
+        ]
+      },
+      {
+        diff: "Corsé • Chaînes & Comptage",
+        topic: "Dictionnaires & Boucles",
+        title: "Défi 3 : Fréquence des lettres (sans espaces)",
+        desc: "Écris une fonction compter_lettres(texte) qui compte combien de fois apparaît chaque caractère (en minuscules, en ignorant les espaces).",
+        goal: "compter_lettres('Python Pro') -> {'p': 2, 'y': 1, 't': 1, 'h': 1, 'o': 2, 'n': 1, 'r': 1}.",
+        starter: "def compter_lettres(texte):
+    compteur = {}
+    for ch in texte.lower():
+        if ch != ' ':
+            compteur[ch] = compteur.get(ch, 0) + 1
+    return compteur
+
+print(compter_lettres('Python Pro'))",
+        explanations: [
+          "Transforme d'abord le texte en minuscules avec .lower(), ignore les espaces (' '), puis incrémente compteur[ch].",
+          "compteur.get(ch, 0) + 1 permet d'initialiser à 0 la première fois qu'une lettre apparaît."
+        ]
+      }
+    ];
+
+    const catchupBank = {
+      "Boucles & Conditions": {
+        lesson: "Une boucle 'for' répète un bloc tant qu'il reste des éléments, et un 'if' décide si on exécute une action.",
+        example: "for note in [8, 15, 19]:
+    if note >= 10:
+        print('Validé:', note)",
+        task: "Écris une boucle qui affiche uniquement les nombres supérieurs à 10 dans [4, 12, 7, 18, 3].",
+        starter: "nombres = [4, 12, 7, 18, 3]
+for n in nombres:
+    if n > 10:
+        print(n)"
+      }
+    };
+
+    function updateHeader() {
+      document.getElementById("xpVal").textContent = state.xp;
+      let rank = "Explorateur";
+      if (state.xp >= 250) rank = "Maître du Code";
+      else if (state.xp >= 120) rank = "Bâtisseur";
+      else if (state.xp >= 50) rank = "Apprenti Agile";
+      document.getElementById("rankVal").textContent = rank;
+      document.getElementById("weakVal").textContent = state.weakTopics.size;
+      renderWeakList();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.remove("hidden");
+      document.querySelector(`[data-tab="${tabId}"]`).classList.add("active");
+    }
+
+    function renderQuestion() {
+      const q = questions[state.qIndex];
+      document.getElementById("qTopic").textContent = q.topic;
+      document.getElementById("qProgress").textContent = `Question ${state.qIndex + 1} / ${questions.length}`;
+      document.getElementById("qTitle").textContent = q.title;
+      document.getElementById("qPrompt").textContent = q.prompt;
+      document.getElementById("quizFeedback").classList.add("hidden");
+      document.getElementById("quizExplain").classList.add("hidden");
+      state.explainVariant = 0;
+
+      const opts = document.getElementById("qOptions");
+      opts.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(idx, btn);
+        opts.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(idx, btn) {
+      const q = questions[state.qIndex];
+      const fb = document.getElementById("quizFeedback");
+      fb.classList.remove("hidden");
+      document.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("correct", "wrong"));
+
+      if (idx === q.answer) {
+        btn.classList.add("correct");
+        state.xp += 25;
+        fb.textContent = "✅ Bien joué ! +25 XP.";
+      } else {
+        btn.classList.add("wrong");
+        state.weakTopics.add(q.topic);
+        fb.textContent = `❌ Pas tout à fait. La bonne réponse était : ${q.options[q.answer]}. Notion ajoutée à « À consolider ».`;
+      }
+      updateHeader();
+    }
+
+    function nextQuestion() {
+      state.qIndex = (state.qIndex + 1) % questions.length;
+      renderQuestion();
+    }
+
+    function explainCurrent(context) {
+      const item = context === "quiz" ? questions[state.qIndex] : exercises[state.exIndex];
+      state.weakTopics.add(item.topic);
+      const box = document.getElementById(context === "quiz" ? "quizExplain" : "labExplain");
+      const text = item.explanations[state.explainVariant % item.explanations.length];
+      state.explainVariant++;
+
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <strong>💡 Autre manière de l'expliquer :</strong>
+        <p style="margin:8px 0 10px 0; line-height:1.5;">${text}</p>
+        <button class="btn" onclick="explainCurrent('${context}')">🔄 Explique encore d'une autre manière</button>
+      `;
+      updateHeader();
+    }
+
+    function startCatchupForCurrent(context) {
+      const item = context === "quiz" ? questions[state.qIndex] : exercises[state.exIndex];
+      state.returnLocation = context === "quiz" ? "quizTab" : "labTab";
+      state.currentCatchupTopic = item.topic;
+      state.weakTopics.add(item.topic);
+
+      document.getElementById("returnBanner").style.display = "flex";
+      document.getElementById("catchupTopicLabel").textContent = item.topic;
+      document.getElementById("catchupTitle").textContent = `Rattrapage express : ${item.topic}`;
+
+      const pack = catchupBank["Boucles & Conditions"];
+      document.getElementById("catchupLesson").textContent = `${item.topic} — ${pack.lesson}`;
+      document.getElementById("catchupExample").textContent = pack.example;
+      document.getElementById("catchupTask").textContent = pack.task;
+      document.getElementById("catchupCode").value = pack.starter;
+      document.getElementById("catchupConsole").classList.add("hidden");
+
+      updateHeader();
+      switchTab("catchupTab");
+    }
+
+    function checkCatchup() {
+      const code = document.getElementById("catchupCode").value;
+      const out = document.getElementById("catchupConsole");
+      out.classList.remove("hidden");
+      if (code.includes("for") && code.includes("if") && code.includes("10")) {
+        state.xp += 30;
+        out.textContent = "12
+18
+✅ Super ! Mini-exercice validé (+30 XP). Tu peux revenir là où tu étais.";
+      } else {
+        out.textContent = "💡 Vérifie que tu as bien une boucle 'for' et une condition 'if n > 10' bien indentée.";
+      }
+      updateHeader();
+    }
+
+    function returnWhereIWas() {
+      const target = state.returnLocation || "labTab";
+      document.getElementById("returnBanner").style.display = "none";
+      switchTab(target);
+    }
+
+    function renderExercise() {
+      const ex = exercises[state.exIndex];
+      document.getElementById("exDiff").textContent = ex.diff;
+      document.getElementById("exTitle").textContent = ex.title;
+      document.getElementById("exDesc").textContent = ex.desc;
+      document.getElementById("exGoal").textContent = ex.goal;
+      document.getElementById("codeArea").value = ex.starter;
+      document.getElementById("codeConsole").textContent = "Prêt à vérifier ta solution.";
+      document.getElementById("labExplain").classList.add("hidden");
+      state.explainVariant = 0;
+    }
+
+    function prevExercise() {
+      state.exIndex = (state.exIndex - 1 + exercises.length) % exercises.length;
+      renderExercise();
+    }
+
+    function nextExercise() {
+      state.exIndex = (state.exIndex + 1) % exercises.length;
+      renderExercise();
+    }
+
+    function runExercise() {
+      const code = document.getElementById("codeArea").value;
+      const consoleEl = document.getElementById("codeConsole");
+
+      if (!code.includes("def ")) {
+        consoleEl.textContent = "⚠️ Erreur de structure : pense à définir la fonction demandée avec 'def '.";
+        return;
+      }
+
+      if (state.exIndex === 0 && code.includes("0.8") && code.includes("0.95")) {
+        state.xp += 40;
+        consoleEl.textContent = "96.0
+40.0
+47.5
+✅ Bravo ! Tous les cas de remise sont gérés (+40 XP).";
+      } else if (state.exIndex === 1 && code.includes("> 0") && code.includes("% 2 == 0")) {
+        state.xp += 45;
+        consoleEl.textContent = "[2, 8]
+✅ Nickel ! Seuls les nombres positifs et pairs sont conservés (+45 XP).";
+      } else if (state.exIndex === 2 && code.includes("lower()") && code.includes(".get(")) {
+        state.xp += 50;
+        consoleEl.textContent = "{'p': 2, 'y': 1, 't': 1, 'h': 1, 'o': 2, 'n': 1, 'r': 1}
+✅ Excellent ! Comptage propre et sans espaces (+50 XP).";
+      } else {
+        state.weakTopics.add(exercises[state.exIndex].topic);
+        consoleEl.textContent = "🔎 Ta fonction est incomplète ou ne couvre pas tous les cas. Clique sur « Je n'ai pas compris » pour un indice !";
+      }
+      updateHeader();
+    }
+
+    function stepLoopDemo() {
+      const consoleEl = document.getElementById("codeConsole");
+      consoleEl.textContent =
+        "👣 Simulation pas à pas :
+" +
+        "• Étape 1 : initialisation des variables
+" +
+        "• Étape 2 : test de la condition
+" +
+        "• Étape 3 : mise à jour du résultat à chaque tour de boucle";
+    }
+
+    function sendChat() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const log = document.getElementById("chatLog");
+      log.innerHTML += `<div class="msg user">${escapeHtml(text)}</div>`;
+
+      let reply = "Je te suis ! Si un point te bloque, appuie sur « Je n'ai pas compris » ou passe à l'Atelier Code pour tester directement.";
+      const low = text.toLowerCase();
+      if (low.includes("indent")) {
+        reply = "Une IndentationError arrive quand les espaces ne sont pas alignés dans un bloc (après un ':' pour if, for ou def). Utilise toujours 4 espaces.";
+      } else if (low.includes("dur") || low.includes("difficile") || low.includes("cors")) {
+        reply = "J'aime l'état d'esprit ! Passe dans l'Atelier Code et essaie le Défi 3 (fréquence des lettres), ou dis-moi quel thème tu veux corser.";
+        switchTab("labTab");
+      } else if (low.includes("ral") || low.includes("enerv") || low.includes("bug")) {
+        reply = "Respire un bon coup — même les devs pros passent 30 minutes sur une virgule ou une indentation. On regarde ça tranquillement !";
+      }
+
+      log.innerHTML += `<div class="msg coach">${escapeHtml(reply)}</div>`;
+      log.scrollTop = log.scrollHeight;
+      input.value = "";
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function renderWeakList() {
+      const wrap = document.getElementById("weakList");
+      if (state.weakTopics.size === 0) {
+        wrap.innerHTML = `<div class="card" style="margin:0;"><p class="muted" style="margin:0;">Aucune notion fragile détectée pour l'instant. Continue comme ça !</p></div>`;
+        return;
+      }
+      wrap.innerHTML = "";
+      state.weakTopics.forEach(topic => {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.style.margin = "0";
+        div.innerHTML = `<strong>${escapeHtml(topic)}</strong><p class="muted" style="margin:6px 0 10px 0;">À revoir avec un mini-exercice.</p><button class="btn warn" onclick="startCatchupForCurrent('lab')">Réviser maintenant</button>`;
+        wrap.appendChild(div);
+      });
+    }
+
+    renderQuestion();
+    renderExercise();
+    updateHeader();
+  </script>
+</body>
+</html>
